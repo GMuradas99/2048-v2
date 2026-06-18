@@ -13,6 +13,7 @@ def test_bot(bot_function, iterations):
     num_moves_success = []
     time_fail = []
     time_success = []
+    best_scores = []
 
     for _ in tqdm(range(iterations)):
         board = Board()
@@ -30,6 +31,8 @@ def test_bot(bot_function, iterations):
                 success = True
                 break
         loop_time = perf_counter() - start
+
+        best_scores.append(np.max(board.board))
         
             
         if success:
@@ -50,6 +53,8 @@ def test_bot(bot_function, iterations):
     success_rate = total_success / iterations
     fail_rate = total_fail / iterations
 
+    avg_best_score = np.mean(best_scores)
+
     return{
         'total_success': total_success,
         'total_fail': total_fail,
@@ -58,5 +63,44 @@ def test_bot(bot_function, iterations):
         'avg_time_success': avg_time_success,
         'avg_time_fail': avg_time_fail,
         'success_rate': success_rate,
-        'fail_rate': fail_rate
+        'fail_rate': fail_rate,
+        'avg_best_score': avg_best_score
     }
+
+def print_test_results(results, bot_name="Bot"):
+    def fmt(x, decimals=3):
+        if x is None:
+            return "N/A"
+        return f"{x:.{decimals}f}"
+
+    def progress_bar(value, width=30):
+        filled = int(value * width)
+        empty = width - filled
+        return "█" * filled + "░" * empty
+
+    success_rate = results["success_rate"]
+    fail_rate = results["fail_rate"]
+
+    print("\n" + "=" * 60)
+    print(f" TEST RESULTS: {bot_name}")
+    print("=" * 60)
+
+    print("\nOutcome:")
+    print(f"  Successes   : {results['total_success']}")
+    print(f"  Failures    : {results['total_fail']}")
+
+    print("\nRates:")
+    print(f"  Success Rate: [{progress_bar(success_rate)}] {success_rate*100:.2f}%")
+    print(f"  Fail Rate   : [{progress_bar(fail_rate)}] {fail_rate*100:.2f}%")
+
+    print("\nPerformance:")
+    print(f"  Avg Moves (Success): {fmt(results['avg_moves_success'])}")
+    print(f"  Avg Moves (Fail)   : {fmt(results['avg_moves_fail'])}")
+
+    print(f"  Avg Time (Success): {fmt(results['avg_time_success'], 5)} s")
+    print(f"  Avg Time (Fail)   : {fmt(results['avg_time_fail'], 5)} s")
+
+    print("\nScores:")
+    print(f"  Avg Best Score: {fmt(results['avg_best_score'])}")
+
+    print("=" * 60)

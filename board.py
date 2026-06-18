@@ -6,16 +6,7 @@ class Board:
         spawnable_cells = [1,2], 
         spawnable_weights = [0.9, 0.1],
         init_number_of_cells = 2,
-        existing_board = None,
         ) -> None:
-
-        if existing_board is not None:
-            self.board = existing_board.board.copy()
-            self.prev_board = existing_board.prev_board
-            self.allowed_back = existing_board.allowed_back
-            self.spawnable_cells = existing_board.spawnable_cells
-            self.spawnable_weights = existing_board.spawnable_weights
-            self.init_number_of_cells = existing_board.init_number_of_cells
 
         self.board = np.zeros((size, size), dtype=int)
         self.prev_board = np.zeros((size, size), dtype=int)
@@ -38,6 +29,14 @@ class Board:
     def init_board(self) -> None:
         for _ in range(self.init_number_of_cells):
             self.spawn_cell()
+
+    def copy_board(self, existing_board) -> None:
+        self.board = existing_board.board.copy()
+        self.prev_board = existing_board.prev_board
+        self.allowed_back = existing_board.allowed_back
+        self.spawnable_cells = existing_board.spawnable_cells
+        self.spawnable_weights = existing_board.spawnable_weights
+        self.init_number_of_cells = existing_board.init_number_of_cells
 
     # GETTERS
 
@@ -149,37 +148,53 @@ class Board:
             
         return result
     
-    def move_right(self) -> None:
+    def move_right(self, spawn_cell: bool = True) -> None:
         self.prev_board = self.board.copy()
         self.allowed_back = True
         for i in range(self.board.shape[0]):
             self.board[i] = self.move_row_right(self.board[i])
         
-        self.spawn_cell()
+        if spawn_cell:
+            self.spawn_cell()
 
-    def move_left(self) -> None:
+    def move_left(self, spawn_cell: bool = True) -> None:
         self.prev_board = self.board.copy()
         self.allowed_back = True
         for i in range(self.board.shape[0]):
             self.board[i] = self.move_row_right(self.board[i][::-1])[::-1]
         
-        self.spawn_cell()
+        if spawn_cell:
+            self.spawn_cell()
     
-    def move_down(self) -> None:
+    def move_down(self, spawn_cell: bool = True) -> None:
         self.prev_board = self.board.copy()
         self.allowed_back = True
         for i in range(self.board.shape[1]):
             self.board[:, i] = self.move_row_right(self.board[:, i])
             
-        self.spawn_cell()
+        if spawn_cell:
+            self.spawn_cell()
 
-    def move_up(self) -> None:
+    def move_up(self, spawn_cell: bool = True) -> None:
         self.prev_board = self.board.copy()
         self.allowed_back = True
         for i in range(self.board.shape[1]):
             self.board[:, i] = self.move_row_right(self.board[:, i][::-1])[::-1]
             
-        self.spawn_cell()
+        if spawn_cell:
+            self.spawn_cell()
+
+    def move(self, direction: str, spawn_cell: bool = True) -> None:
+        if direction == 'r':
+            self.move_right(spawn_cell=spawn_cell)
+        elif direction == 'l':
+            self.move_left(spawn_cell=spawn_cell)
+        elif direction == 'u':
+            self.move_up(spawn_cell=spawn_cell)
+        elif direction == 'd':
+            self.move_down(spawn_cell=spawn_cell)
+        elif direction == 'b':
+            self.previous_board()
 
     def previous_board(self) -> None:
         self.board = self.prev_board.copy()

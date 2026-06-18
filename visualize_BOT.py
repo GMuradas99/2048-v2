@@ -2,14 +2,20 @@ import pygame
 import numpy as np
 
 from board import Board
+from bots.Score_Bot import Score_Bot
+from bots.Order_Bot import Order_Bot
 from bots.Random_Bot import Random_Bot
+from bots.Simple_Greedy_Bot import Simple_Greedy_Bot
+from bots.Simple_Greedy_Bot_v2 import Simple_Greedy_Bot_v2
+
+from bots.Gemini_Bot import Expectimax_Bot
 
 # ------------- BOT ------------
 
-bot = Random_Bot
+bot = Expectimax_Bot
 
 # ---------- SETTINGS ----------
-MOVE_DELAY = 50
+MOVE_DELAY = 300
 SIZE = 4
 WINDOW_SIZE = 500
 PADDING = 10
@@ -90,7 +96,6 @@ while running:
         pygame.time.wait(1000)
         break
 
-    # Controls
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False

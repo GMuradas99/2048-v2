@@ -4,6 +4,9 @@ from bots.Bot_2048 import Bot_2048
 
 class Random_Bot(Bot_2048):
     def __init__(self, board):
+        """
+        Picks a move at random
+        """
         self.board = board
 
     def next_move(self) -> bool:
@@ -13,13 +16,6 @@ class Random_Bot(Bot_2048):
             return False
         
         move = random.choice(possible_moves)
-        if move == 'r':
-            self.board.move_right()
-        if move == 'l':
-            self.board.move_left()
-        if move == 'u':
-            self.board.move_up()
-        if move == 'd':
-            self.board.move_down()
+        self.board.move(move)
 
         return True
